@@ -1025,20 +1025,33 @@ function shopBits(D, p) {
   return out.length ? `<div class="sh">${out.join("")}</div>` : "";
 }
 function frameCls(p) { const f = p && p.shop && p.shop.frame; return f ? ` fr fr-${esc(f)}` : ""; }
-function moneyChart(D) {
-  const H = D.money_history || {}, W = 760, Hh = 260, L = 46, R = 14, T = 14, B = 26;
-  const ser = D.teams.map(t => ({ t, pts: (H[t.name] || []).map(([at, v]) => [new Date(String(at).replace(" ", "T") + "Z").getTime(), v]) })).filter(s => s.pts.length);
-  const xs = ser.flatMap(s => s.pts.map(p => p[0])), ys = ser.flatMap(s => s.pts.map(p => p[1]));
-  if (!xs.length) return `<div class="empty">No money has moved yet</div>`;
-  const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1), lo = Math.min(0, ...ys), hi = Math.max(...ys, 1);
-  const X = v => L + (W - L - R) * (v - x0) / (x1 - x0), Y = v => T + (Hh - T - B) * (1 - (v - lo) / (hi - lo));
-  const step = Math.max(10, Math.ceil((hi - lo) / 5 / 10) * 10);
-  let g = "";
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="ch-g"/><text x="${L - 8}" y="${Y(v) + 4}" class="ch-l" text-anchor="end">${v}M</text>`;
-  const lines = ser.map(s => { const pts = [...s.pts, [x1, s.pts[s.pts.length - 1][1]]];
-    return `<polyline fill="none" stroke="${s.t.colours[0]}" stroke-width="2.5" points="${pts.map(([a, b], i) => (i ? `${X(a)},${Y(pts[i - 1][1])} ` : "") + `${X(a)},${Y(b)}`).join(" ")}"><title>${esc(s.t.name)}</title></polyline>`; }).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Each club's budget over time">${g}${lines}</svg>
-    <div class="legend">${ser.map(s => `<span><i style="background:${s.t.colours[0]}"></i>${esc(s.t.name)} ${money(s.t.balance)}</span>`).join("")}</div>`;
+function moneyChart(D) {                         // Start vs now: every club's first budget fanning out to today's
+  const H = D.money_history || {};
+  const ser = D.teams.map(t => ({ t, h: H[t.name] || [] })).filter(s => s.h.length)
+    .map(s => ({ t: s.t, start: s.h[0][1], now: s.t.balance, n: s.h.length - 1 })).sort((a, b) => b.now - a.now);
+  if (!ser.length) return `<div class="empty">No money has moved yet</div>`;
+  const hi = Math.ceil(Math.max(...ser.map(s => Math.max(s.start, s.now)), 10) / 10) * 10;
+  const lo = Math.min(0, ...ser.map(s => s.now)), Y = v => 6 + 88 * (1 - (v - lo) / (hi - lo));   // % of the height
+  const lab = ser.map(s => ({ s, y: Y(s.now) }));              // spread the labels so they never overlap
+  for (let k = 0; k < 3; k++) {
+    for (let i = 1; i < lab.length; i++) lab[i].y = Math.max(lab[i].y, lab[i - 1].y + 13);
+    const over = lab[lab.length - 1].y - 96; if (over > 0) lab.forEach(l => l.y -= over);
+    for (let i = lab.length - 2; i >= 0; i--) lab[i].y = Math.min(lab[i].y, lab[i + 1].y - 13);
+    lab.forEach(l => l.y = Math.max(4, l.y));
+  }
+  const same = ser.every(s => s.start === ser[0].start);
+  let grid = "";
+  for (let v = lo; v <= hi; v += 10) grid += `<line x1="0" x2="100" y1="${Y(v)}" y2="${Y(v)}" class="ch-g" vector-effect="non-scaling-stroke"/>`;
+  const curves = ser.map(s => `<path d="M2 ${Y(s.start)} C50 ${Y(s.start)}, 50 ${Y(s.now)}, 98 ${Y(s.now)}" fill="none" stroke="${s.t.colours[0]}" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join("");
+  const dots = ser.map(s => { const ch = s.now - s.start;
+    return `<i class="mc-dot" style="top:${Y(s.now)}%;--c:${s.t.colours[0]}" title="${esc(s.t.name)}: ${money(s.start)} → ${money(s.now)} (${ch >= 0 ? "+" : "−"}${money(Math.abs(ch))})"></i>`; }).join("");
+  const starts = same ? "" : ser.map(s => `<i class="mc-dot mc-l" style="top:${Y(s.start)}%;--c:${s.t.colours[0]}" title="${esc(s.t.name)} started on ${money(s.start)}"></i>`).join("");
+  const labels = lab.map(({ s, y }, i) => { const ch = s.now - s.start;
+    return `<a class="mc-lab" href="teams.html#${slug(s.t.name)}" style="top:${y}%;${teamVars(s.t)}"><span class="mc-pos">${i + 1}</span>${crest(s.t)}<b>${esc(s.t.name)}</b><span class="mc-m">${money(s.now)}</span><span class="mc-ch ${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : "−"}${money(Math.abs(ch))}</span></a>`; }).join("");
+  return `<div class="mc" role="img" aria-label="Each club's money at the start and now: ${ser.map(s => `${esc(s.t.name)} ${money(s.now)}`).join(", ")}">
+    <div class="mc-head"><span>Start${same ? ` · <b>${money(ser[0].start)}</b><span class="mc-each"> each</span>` : ""}</span><span>Now</span></div>
+    <div class="mc-body"><div class="mc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${grid}${curves}</svg>${starts}${dots}</div>
+    <div class="mc-labs">${labels}</div></div></div>`;
 }
 
 // ---- motion: scroll reveal with a stagger, and numbers that count up. Off when the visitor asks for reduced motion.
