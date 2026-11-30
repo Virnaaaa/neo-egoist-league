@@ -388,7 +388,7 @@ const draw = {
     }
     $("#mk-cw").textContent = M.crowd_weight;
     $("#mk-eyebrow").textContent = `Week ${M.week} · the odds update every 5 minutes`;
-    const days = ["FRIDAY", "SATURDAY", "SUNDAY"].map(d => [d, M.board.filter(b => b.day === d)]).filter(([, l]) => l.length);
+    const days = ["FRIDAY", "SATURDAY", "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"].map(d => [d, M.board.filter(b => b.day === d)]).filter(([, l]) => l.length);
     $("#mk-board").innerHTML = `<div class="mk-days">${days.map(([d, list]) => `<div><div class="fx-dh"><b>${d}</b><span>all times EST</span></div>
       <div class="mk-grid">${list.map(b => mkCard(D, b)).join("")}</div></div>`).join("")}</div>`;
     $("#mk-teams").innerHTML = `<div class="tbl"><table><thead><tr><th>#</th><th>Club</th><th class="num">Strength</th><th>Form</th>
@@ -414,7 +414,7 @@ const draw = {
     const tabs = $("#wk-tabs");
     const drawWeek = () => {
       tabs.innerHTML = weeks.map(w => `<button type="button" data-w="${w}" aria-pressed="${w === wk}">Week ${w}</button>`).join("");
-      const days = ["FRIDAY", "SATURDAY", "SUNDAY"].map(d => [d, FX.filter(f => f.week === wk && f.day === d)]).filter(([, l]) => l.length);
+      const days = ["FRIDAY", "SATURDAY", "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"].map(d => [d, FX.filter(f => f.week === wk && f.day === d)]).filter(([, l]) => l.length);
       $("#fx").innerHTML = days.map(([d, list]) => `<div class="fx-day"><div class="fx-dh"><b>${d}</b><span>${esc(new Date(list[0].date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }))} · all times EST</span></div>
         ${list.map(fixtureCard.bind(null, D)).join("")}</div>`).join("") || `<div class="empty">No matches this week</div>`;
     };
