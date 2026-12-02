@@ -1110,3 +1110,26 @@ if (MOTION) new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) 
     }
   }
 })();
+
+/* season-end countdown on the home page */
+(() => {
+  const box = document.getElementById("seasonend");
+  if (!box) return;
+  const end = Date.parse(box.dataset.end);
+  const cell = u => box.querySelector(`[data-u="${u}"]`);
+  const pad = n => String(n).padStart(2, "0");
+  const draw = () => {
+    let left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+    if (!left) {
+      box.classList.add("done");
+      box.querySelector(".se-label").innerHTML = "The season is over<small>Thanks for playing. See you next season.</small>";
+      return clearInterval(timer);
+    }
+    cell("d").textContent = Math.floor(left / 86400);
+    cell("h").textContent = pad(Math.floor(left % 86400 / 3600));
+    cell("m").textContent = pad(Math.floor(left % 3600 / 60));
+    cell("s").textContent = pad(left % 60);
+  };
+  const timer = setInterval(draw, 1000);
+  draw();
+})();

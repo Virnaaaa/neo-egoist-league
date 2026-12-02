@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#4f8cff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=mc1129">
+<link rel="stylesheet" href="style.css?v=se1201">
 <meta name="league-data" content="https://raw.githubusercontent.com/Virnaaaa/neo-egoist-league/data/data.json">
 </head>
 <body data-page="home">
@@ -28,6 +28,15 @@
   <h1>Ani's Neo <span>Egoist</span> League</h1>
   <p class="lede">Five clubs, first to 3 sets, every player rated by the league bot. Standings, rosters, ratings and the transfer market, updated by the bot every few minutes.</p>
   <div class="meta"><a id="nextpill" class="pill next" href="fixtures.html" hidden></a><span id="window"></span><a id="evpill" class="pill ev" href="market.html#week-sec" hidden></a></div>
+  <div class="season-end" id="seasonend" data-end="2026-12-21T04:59:00Z" aria-live="off">
+    <div class="se-label">Season ends<small>Sunday, December 20 · 11:59 PM EST</small></div>
+    <div class="se-clock" role="timer">
+      <div><b data-u="d">–</b><span>days</span></div>
+      <div><b data-u="h">–</b><span>hours</span></div>
+      <div><b data-u="m">–</b><span>minutes</span></div>
+      <div><b data-u="s">–</b><span>seconds</span></div>
+    </div>
+  </div>
 </div>
 <section><h2>The clubs</h2><p class="sub">Click a club to see its players. Team grade is the average Overall of the club's players.</p><div class="clubs" id="clubs"><p class="loading">Loading the clubs…</p></div>
   <div id="roster" class="rost-wrap" hidden></div></section>
@@ -37,6 +46,6 @@
 </div>
 <section><h2>Latest results</h2><p class="sub">Sets won, total goals, and the player of the match.</p><div id="results"><p class="loading">Loading results…</p></div></section>
 </main>
-<script src="site.js?v=mc1129"></script>
+<script src="site.js?v=se1201"></script>
 </body>
 </html>
