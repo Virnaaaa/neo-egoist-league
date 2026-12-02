@@ -984,6 +984,7 @@ function chart(series) {                                       // series: [{name
     ${s.pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p[1])}" r="4.5" fill="${p[2] ? s.col : "var(--bg)"}" stroke="${s.col}" stroke-width="2"><title>${esc(s.name)} · ${esc(p[0])}: ${(+p[1]).toFixed(2)}${p[2] ? "" : " (friendly)"}</title></circle>`).join("")}` : "").join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating in each match">${g}${lines}<text x="${L}" y="${H - 6}" class="ch-l">first match</text><text x="${W - R}" y="${H - 6}" class="ch-l" text-anchor="end">latest</text></svg>`;
 }
+const STATS_OFF = true;   // 2026-12-02: no action logging this season, so player stats are switched off
 function profile(D, p, q, MID) {
   const t = teamOf(D, p.team), cols = ["var(--accent)", "var(--gold)"];
   const label = (r, who) => { const m = MID[r[0]]; return m ? `${m.home} v ${m.away}` : "match " + r[0]; };
@@ -1003,7 +1004,8 @@ function profile(D, p, q, MID) {
         <a class="btn ghost" href="traits.html#overview/p-${esc(p.id)}">Trait progress</a></div></div>
     ${shopBits(D, p)}
     ${q ? `<div class="pp-vs"><span style="color:var(--accent)">● ${esc(p.name)}</span><span style="color:var(--gold)">● ${esc(q.name)}</span></div>` : ""}
-    <div class="pp-tiles">${tiles.map(([l, f]) => { const a = f(p), b = q ? f(q) : null, lead = q ? (num(a) > num(b) ? "a" : num(b) > num(a) ? "b" : "") : "";
+    ${STATS_OFF ? `<div class="pp-tiles off"><div class="pp-tile pp-off"><small>Stats</small><b>Not available for this season</b></div><div class="pp-tile"><small>Value</small><b>${p.value != null ? money(p.value) : "–"}</b>${q ? `<b class="vs">${q.value != null ? money(q.value) : "–"}</b>` : ""}</div></div>` : ""}
+    <div class="pp-tiles"${STATS_OFF ? " hidden" : ""}>${tiles.map(([l, f]) => { const a = f(p), b = q ? f(q) : null, lead = q ? (num(a) > num(b) ? "a" : num(b) > num(a) ? "b" : "") : "";
       return `<div class="pp-tile"><small>${l}</small><b class="${lead === "a" ? "lead" : ""}">${a}</b>${q ? `<b class="vs ${lead === "b" ? "lead" : ""}">${b}</b>` : ""}</div>`; }).join("")}</div>
     <section class="pp-sec"><h2>Rating, match by match</h2><p class="sub">Filled dots are official matches, hollow ones friendlies. ${q ? "" : "Pick someone under “Compare with” to draw a second line."}</p>
       ${ser.some(s => s.pts.length) ? chart(ser) : `<div class="empty">No rated matches yet</div>`}</section>

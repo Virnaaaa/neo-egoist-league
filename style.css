@@ -759,6 +759,9 @@ a.fx-score:hover { text-decoration: none; color: var(--accent); }
 .pp-tile b { font: 700 24px var(--display); color: var(--accent); }
 .pp-tile b.vs { color: var(--gold); font-size: 18px; }
 .pp-tile b.lead::after { content: " ▲"; font-size: 11px; vertical-align: middle; }
+.pp-tiles.off { grid-template-columns: 1fr minmax(130px, auto); }
+.pp-off { border-style: dashed; }
+.pp-off b { color: var(--muted); font-size: 18px; }
 .chart { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .ch-g { stroke: var(--line); stroke-width: 1; } .ch-l { fill: var(--muted); font: 11px var(--mono); }
 /* Market: money, start vs now */
